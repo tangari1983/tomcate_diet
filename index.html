@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TOMCATE Diet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --purple-deep:#5B21B6;--purple:#7C3AED;--purple-mid:#8B5CF6;--purple-light:#A78BFA;
+  --purple-soft:#C4B5FD;--purple-pale:#EDE9FE;--purple-ghost:#F5F3FF;
+  --violet:#6D28D9;--fuchsia:#A855F7;--fuchsia-light:#D8B4FE;
+  --cate:#E879F9;--cate-light:#FAE8FF;--cate-bg:#FDF4FF;
+  --tom:#818CF8;--tom-light:#E0E7FF;--tom-bg:#EEF2FF;
+  --success:#34D399;--warning:#FBBF24;--coral:#FB7185;
+  --dark:#1E1B2E;--mid:#6B6584;--light-gray:#E5E0EE;
+  --cream:#FAF8FF;--warm-white:#FEFCFF;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 4px 24px rgba(91,33,182,0.08);--shadow-lg:0 8px 40px rgba(91,33,182,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(139,92,246,0.06),transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(232,121,249,0.05),transparent 60%);pointer-events:none;z-index:0}
+.app-container{max-width:480px;margin:0 auto;min-height:100vh;position:relative;z-index:1;padding-bottom:90px}
+
+/* Sync Bar */
+.sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;font-size:11px;font-weight:500;transition:all .3s;background:var(--purple-pale);color:var(--purple-deep)}
+.sync-bar.offline{background:#FFF7ED;color:#C2410C}
+.sync-bar.syncing{background:#EDE9FE;color:var(--violet)}
+.sync-bar.error{background:#FFE4E6;color:#BE123C}
+.sync-bar.not-connected{background:var(--purple-pale);color:var(--purple)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sync-bar.syncing .sync-dot{animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-refresh{background:none;border:none;cursor:pointer;font-size:13px;margin-left:6px;padding:2px;display:inline-flex}
+.sync-refresh.spinning{animation:spin .8s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* Login */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:linear-gradient(170deg,#FAF8FF 0%,#F5F3FF 40%,#EDE9FE 100%);position:relative;overflow:hidden}
+.login-screen::before{content:'';position:absolute;top:-60%;right:-30%;width:600px;height:600px;background:radial-gradient(circle,rgba(139,92,246,0.12),transparent 65%);border-radius:50%;pointer-events:none}
+.login-screen::after{content:'';position:absolute;bottom:-40%;left:-20%;width:500px;height:500px;background:radial-gradient(circle,rgba(232,121,249,0.1),transparent 65%);border-radius:50%;pointer-events:none}
+.login-content{position:relative;z-index:2}
+.login-logo{font-size:48px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:4px}
+.login-logo .cat{font-size:56px;filter:drop-shadow(0 4px 12px rgba(139,92,246,0.3))}
+.login-screen h1{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:6px;color:var(--purple-deep);letter-spacing:-0.5px}
+.login-screen .brand-sub{font-size:13px;color:var(--purple-light);font-weight:500;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px}
+.login-screen .subtitle{font-size:13px;color:var(--mid);margin-bottom:32px;line-height:1.7}
+.google-btn{display:inline-flex;align-items:center;gap:12px;padding:16px 36px;background:#fff;border:2px solid var(--purple-soft);border-radius:14px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;color:var(--purple-deep);box-shadow:0 4px 20px rgba(124,58,237,0.12);transition:all .25s;margin-bottom:12px}
+.google-btn:hover{box-shadow:0 8px 32px rgba(124,58,237,0.2);transform:translateY(-2px);border-color:var(--purple-light)}
+.google-btn:active{transform:scale(.97)}
+.google-btn svg{width:20px;height:20px}
+.local-btn{display:block;margin-top:8px;padding:10px 24px;background:none;border:none;font-family:'Outfit',sans-serif;font-size:13px;color:var(--mid);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.login-note{margin-top:30px;font-size:11px;color:#B0A8C4;line-height:1.7;max-width:300px}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--purple-deep),var(--violet),var(--fuchsia));padding:16px 24px 32px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;right:-30%;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,0.08),transparent);border-radius:50%}
+.header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:24px;background:var(--cream);border-radius:24px 24px 0 0}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;position:relative;z-index:2}
+.header-user{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.85)}
+.header-user img{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4)}
+.header-signout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:4px 10px;font-size:10px;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;backdrop-filter:blur(4px)}
+.header-heart{font-size:26px;animation:pulse 2s ease-in-out infinite;position:relative;z-index:2}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.header h1{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;font-weight:400;letter-spacing:-0.3px;position:relative;z-index:2}
+.header .date-display{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px;font-weight:300;position:relative;z-index:2}
+
+/* Tab */
+.tab-nav{display:flex;gap:4px;padding:8px 16px;background:var(--cream);position:sticky;top:0;z-index:100}
+.tab-btn{flex:1;padding:10px 6px;border:none;background:transparent;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;color:var(--mid);cursor:pointer;border-radius:var(--radius-sm);transition:all .25s;position:relative}
+.tab-btn.active{background:#fff;color:var(--purple-deep);font-weight:600;box-shadow:var(--shadow)}
+.tab-btn.active::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:var(--purple);border-radius:2px}
+
+.content{padding:0 16px}
+.tab-content{display:none;animation:fadeIn .3s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Profile */
+.couple-profiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.profile-card{background:#fff;border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:all .2s}
+.profile-card:active{transform:scale(.97)}
+.profile-card.person-a{border-top:3px solid var(--cate)}
+.profile-card.person-b{border-top:3px solid var(--tom)}
+.profile-card.selected{box-shadow:0 0 0 2px var(--purple),var(--shadow-lg)}
+.profile-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 8px}
+.person-a .profile-avatar{background:var(--cate-light)}
+.person-b .profile-avatar{background:var(--tom-light)}
+.profile-name{font-weight:600;font-size:15px;margin-bottom:4px}
+.profile-goal{font-size:11px;color:var(--mid);font-weight:300}
+
+/* Section */
+.section-card{background:#fff;border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.section-title{font-family:'DM Serif Display',serif;font-size:16px;font-weight:400;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--dark)}
+.section-title .icon{font-size:18px}
+
+/* Progress ring */
+.progress-container{display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0}
+.progress-ring-wrap{position:relative;width:110px;height:110px}
+.progress-ring{transform:rotate(-90deg);width:110px;height:110px}
+.progress-ring-bg{fill:none;stroke:var(--light-gray);stroke-width:8}
+.progress-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.progress-ring-fill.a{stroke:var(--cate)}
+.progress-ring-fill.b{stroke:var(--tom)}
+.progress-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.progress-percent{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;line-height:1}
+.progress-label{font-size:10px;color:var(--mid);margin-top:2px}
+
+/* Stats */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0ECF6}
+.stat-row:last-child{border-bottom:none}
+.stat-info{display:flex;align-items:center;gap:10px}
+.stat-icon{font-size:16px}
+.stat-name{font-size:13px;font-weight:500}
+.stat-bar-wrap{width:100px;height:6px;background:var(--light-gray);border-radius:3px;overflow:hidden}
+.stat-bar{height:100%;border-radius:3px;transition:width .6s ease}
+.stat-value{font-size:12px;font-weight:600;min-width:50px;text-align:right}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--mid);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:12px 14px;border:1.5px solid var(--light-gray);border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;color:var(--dark);background:var(--warm-white);transition:all .2s;-webkit-appearance:none}
+.form-input:focus{outline:none;border-color:var(--purple-light);background:#fff;box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+.form-input::placeholder{color:#C0B8D0}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--fuchsia));color:#fff;box-shadow:0 4px 16px rgba(124,58,237,0.3)}
+.btn-secondary{background:var(--light-gray);color:var(--dark)}
+.btn-mint{background:linear-gradient(135deg,var(--tom),#6366F1);color:#fff;box-shadow:0 4px 16px rgba(99,102,241,0.3)}
+
+/* Meal tabs */
+.meal-type-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.meal-type-tabs::-webkit-scrollbar{display:none}
+.meal-type-btn{padding:8px 16px;border:1.5px solid var(--light-gray);border-radius:20px;background:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;color:var(--mid);cursor:pointer;white-space:nowrap;transition:all .2s}
+.meal-type-btn.active{background:var(--purple-deep);color:#fff;border-color:var(--purple-deep)}
+
+/* Entries */
+.food-entry,.exercise-entry{display:flex;align-items:center;gap:12px;padding:12px;background:var(--purple-ghost);border-radius:var(--radius-sm);margin-bottom:8px;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.food-emoji{font-size:24px}
+.food-info,.exercise-info{flex:1}
+.food-name,.exercise-name{font-size:13px;font-weight:500}
+.food-kcal,.exercise-detail{font-size:11px;color:var(--mid)}
+.food-delete{width:28px;height:28px;border:none;background:rgba(251,113,133,0.1);color:var(--coral);border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.exercise-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,var(--tom-light),var(--purple-pale))}
+.exercise-kcal{font-size:14px;font-weight:700;color:var(--tom)}
+
+/* Goals */
+.goal-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.goal-card{background:var(--purple-ghost);border-radius:var(--radius-sm);padding:14px;text-align:center}
+.goal-card .value{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400}
+.goal-card .label{font-size:11px;color:var(--mid);margin-top:2px}
+.goal-card.a .value{color:var(--cate)}
+.goal-card.b .value{color:var(--tom)}
+
+/* Chart */
+.weekly-chart{display:flex;align-items:flex-end;justify-content:space-between;height:120px;padding:10px 0;gap:4px}
+.chart-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart-bars{display:flex;gap:2px;align-items:flex-end;height:80px}
+.chart-bar{width:12px;border-radius:4px 4px 0 0;min-height:4px;transition:height .6s ease}
+.chart-bar.a{background:var(--cate)}
+.chart-bar.b{background:var(--tom)}
+.chart-label{font-size:10px;color:var(--mid);font-weight:500}
+
+/* Together */
+.couple-together{background:linear-gradient(135deg,var(--cate-bg),var(--tom-bg));border-radius:var(--radius);padding:18px;margin-bottom:14px;text-align:center;position:relative;border:1px solid rgba(139,92,246,0.08)}
+.couple-together .heart{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:18px}
+.together-title{font-family:'DM Serif Display',serif;font-size:14px;font-weight:400;margin-bottom:12px;color:var(--mid)}
+.together-stats{display:flex;justify-content:center;gap:30px}
+.together-stat .number{font-family:'DM Serif Display',serif;font-size:28px;font-weight:400;background:linear-gradient(135deg,var(--purple),var(--fuchsia));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.together-stat .label{font-size:11px;color:var(--mid)}
+
+/* Quick add */
+.quick-add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.quick-add-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;background:var(--purple-ghost);border:1.5px solid var(--light-gray);border-radius:var(--radius-sm);cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s}
+.quick-add-btn:active{background:var(--purple-pale);border-color:var(--purple-light)}
+.quick-add-btn .emoji{font-size:22px}
+.quick-add-btn .name{font-size:11px;font-weight:500}
+.quick-add-btn .kcal{font-size:10px;color:var(--mid)}
+
+/* Badge */
+.person-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.person-badge.a{background:var(--cate-light);color:#A21CAF}
+.person-badge.b{background:var(--tom-light);color:#4338CA}
+
+/* Settings */
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F0ECF6}
+.setting-item:last-child{border-bottom:none}
+.setting-left{display:flex;align-items:center;gap:12px}
+.setting-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.setting-icon.a{background:var(--cate-light)}
+.setting-icon.b{background:var(--tom-light)}
+.setting-name{font-size:14px;font-weight:500}
+.setting-value{font-size:13px;color:var(--mid)}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;padding:8px 16px;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid rgba(91,33,182,0.06);z-index:200}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:none;background:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s}
+.nav-icon{font-size:22px;line-height:1;transition:transform .2s}
+.nav-label{font-size:10px;color:var(--mid);font-weight:400}
+.nav-item.active .nav-label{color:var(--purple);font-weight:600}
+.nav-item.active .nav-icon{transform:scale(1.1)}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,27,46,0.5);z-index:300;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding:24px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--light-gray);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;margin-bottom:18px;text-align:center;color:var(--purple-deep)}
+
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--purple-deep);color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:500;z-index:400;transition:transform .4s ease;white-space:nowrap;box-shadow:0 8px 24px rgba(91,33,182,0.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.empty-state{text-align:center;padding:30px 20px;color:var(--mid)}
+.empty-state .icon{font-size:40px;margin-bottom:10px}
+.empty-state .text{font-size:13px;line-height:1.6}
+
+@media(max-width:360px){.couple-profiles{gap:8px}.profile-card{padding:12px}.progress-container{gap:16px}.progress-ring-wrap{width:90px;height:90px}.progress-ring{width:90px;height:90px}}
+@media(min-width:768px){.app-container{margin-top:20px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);min-height:calc(100vh - 40px)}.bottom-nav{border-radius:0 0 24px 24px}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+<div class="login-content">
+  <div class="login-logo"><span class="cat">🐱</span></div>
+  <h1>TOMCATE Diet</h1>
+  <div class="brand-sub">Together We Shine</div>
+  <p class="subtitle">Google Drive로 데이터를 실시간 동기화하고<br>TOM & CATE가 함께 다이어트를 관리하세요</p>
+  <button class="google-btn" onclick="handleGoogleLogin()">
+    <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+    Google로 바로 시작하기
+  </button>
+  <button class="local-btn" onclick="startLocalMode()">오프라인 모드</button>
+  <div class="login-note">💡 로그인 한 번이면 자동 저장 & 동기화됩니다</div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+<div class="app-container">
+  <div class="sync-bar not-connected" id="syncBar"><span class="sync-dot"></span><span id="syncText">연결 안됨</span><button class="sync-refresh" id="syncRefreshBtn" onclick="manualSync()">🔄</button></div>
+  <div class="header">
+    <div class="header-top">
+      <div class="header-user" id="headerUser" style="visibility:hidden"><img id="headerUserImg" src="" alt=""><span id="headerUserName"></span></div>
+      <button class="header-signout" id="btnSignout" onclick="handleSignout()" style="visibility:hidden">로그아웃</button>
+    </div>
+    <div class="header-heart">🐱</div>
+    <h1>TOMCATE Diet</h1>
+    <div class="date-display" id="dateDisplay"></div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="home">홈</button>
+    <button class="tab-btn" data-tab="diet">식단</button>
+    <button class="tab-btn" data-tab="exercise">운동</button>
+    <button class="tab-btn" data-tab="goals">목표</button>
+  </div>
+  <div class="content">
+    <!-- HOME -->
+    <div class="tab-content active" id="tab-home">
+      <div class="couple-profiles">
+        <div class="profile-card person-a selected" onclick="selectPerson('a')"><div class="profile-avatar">🐱</div><div class="profile-name" id="nameA">CATE</div><div class="profile-goal" id="goalLabelA">목표를 설정해주세요</div></div>
+        <div class="profile-card person-b" onclick="selectPerson('b')"><div class="profile-avatar">🐈</div><div class="profile-name" id="nameB">TOM</div><div class="profile-goal" id="goalLabelB">목표를 설정해주세요</div></div>
+      </div>
+      <div class="couple-together"><div class="heart">💜</div><div class="together-title">Today's Together</div><div class="together-stats"><div class="together-stat"><div class="number" id="avgProgress">0%</div><div class="label">평균 달성률</div></div><div class="together-stat"><div class="number" id="streakDays">0일</div><div class="label">연속 기록</div></div></div></div>
+      <div class="section-card"><div class="section-title"><span class="icon">📊</span> 오늘의 현황</div>
+        <div class="progress-container">
+          <div class="progress-ring-wrap"><svg class="progress-ring" viewBox="0 0 110 110"><circle class="progress-ring-bg" cx="55" cy="55" r="46"/><circle class="progress-ring-fill a" id="ringA" cx="55" cy="55" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="progress-center"><div class="progress-percent" id="percentA" style="color:var(--cate)">0%</div><div class="progress-label" id="ringLabelA">CATE</div></div></div>
+          <div class="progress-ring-wrap"><svg class="progress-ring" viewBox="0 0 110 110"><circle class="progress-ring-bg" cx="55" cy="55" r="46"/><circle class="progress-ring-fill b" id="ringB" cx="55" cy="55" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="progress-center"><div class="progress-percent" id="percentB" style="color:var(--tom)">0%</div><div class="progress-label" id="ringLabelB">TOM</div></div></div>
+        </div>
+      </div>
+      <div class="section-card"><div class="section-title"><span class="icon">🔥</span> 칼로리 요약</div>
+        <div class="stat-row"><div class="stat-info"><span class="stat-icon">🍽️</span><span class="stat-name">섭취</span></div><div class="stat-value" id="todayIntake">0 kcal</div></div>
+        <div class="stat-row"><div class="stat-info"><span class="stat-icon">🏃</span><span class="stat-name">소모</span></div><div class="stat-value" id="todayBurn">0 kcal</div></div>
+        <div class="stat-row"><div class="stat-info"><span class="stat-icon">📐</span><span class="stat-name">순 칼로리</span></div><div class="stat-value" id="todayNet" style="font-weight:700">0 kcal</div></div>
+      </div>
+      <div class="section-card"><div class="section-title"><span class="icon">📈</span> 주간 기록</div><div class="weekly-chart" id="weeklyChart"></div><div style="display:flex;justify-content:center;gap:20px;margin-top:8px"><span class="person-badge a" id="chartBadgeA">● CATE</span><span class="person-badge b" id="chartBadgeB">● TOM</span></div></div>
+    </div>
+    <!-- DIET -->
+    <div class="tab-content" id="tab-diet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px"><span class="person-badge" id="dietPersonBadge">기록 중</span><span style="font-size:12px;color:var(--mid)" id="dietDateLabel"></span></div>
+      <div class="meal-type-tabs"><button class="meal-type-btn active" data-meal="breakfast">🌅 아침</button><button class="meal-type-btn" data-meal="lunch">☀️ 점심</button><button class="meal-type-btn" data-meal="dinner">🌙 저녁</button><button class="meal-type-btn" data-meal="snack">🍪 간식</button></div>
+      <div class="section-card"><div class="section-title"><span class="icon">⚡</span> 빠른 추가</div><div class="quick-add-grid">
+        <button class="quick-add-btn" onclick="quickAddFood('🍚','밥 1공기',310)"><span class="emoji">🍚</span><span class="name">밥 1공기</span><span class="kcal">310 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddFood('🥗','샐러드',150)"><span class="emoji">🥗</span><span class="name">샐러드</span><span class="kcal">150 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddFood('🍗','닭가슴살',165)"><span class="emoji">🍗</span><span class="name">닭가슴살</span><span class="kcal">165 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddFood('🥚','계란 2개',156)"><span class="emoji">🥚</span><span class="name">계란 2개</span><span class="kcal">156 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddFood('🍌','바나나',93)"><span class="emoji">🍌</span><span class="name">바나나</span><span class="kcal">93 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddFood('🥛','우유',130)"><span class="emoji">🥛</span><span class="name">우유</span><span class="kcal">130 kcal</span></button>
+      </div></div>
+      <div class="section-card"><div class="section-title"><span class="icon">✏️</span> 직접 입력</div><div class="form-row"><div class="form-group"><input class="form-input" id="foodName" placeholder="음식 이름"></div><div class="form-group"><input class="form-input" id="foodKcal" type="number" placeholder="칼로리 (kcal)"></div></div><button class="btn btn-primary" onclick="addCustomFood()">추가하기</button></div>
+      <div class="section-card"><div class="section-title"><span class="icon">📋</span> 오늘의 식단<span style="margin-left:auto;font-size:13px;font-weight:600" id="mealTotal">0 kcal</span></div><div id="foodList"><div class="empty-state"><div class="icon">🍽️</div><div class="text">아직 기록된 식단이 없어요</div></div></div></div>
+    </div>
+    <!-- EXERCISE -->
+    <div class="tab-content" id="tab-exercise">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px"><span class="person-badge" id="exPersonBadge">기록 중</span><span style="font-size:12px;color:var(--mid)" id="exDateLabel"></span></div>
+      <div class="section-card"><div class="section-title"><span class="icon">⚡</span> 빠른 추가</div><div class="quick-add-grid">
+        <button class="quick-add-btn" onclick="quickAddExercise('🏃','달리기 30분',300)"><span class="emoji">🏃</span><span class="name">달리기</span><span class="kcal">300 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddExercise('🚶','걷기 30분',150)"><span class="emoji">🚶</span><span class="name">걷기</span><span class="kcal">150 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddExercise('🏋️','근력운동',250)"><span class="emoji">🏋️</span><span class="name">근력운동</span><span class="kcal">250 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddExercise('🧘','요가 40분',180)"><span class="emoji">🧘</span><span class="name">요가</span><span class="kcal">180 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddExercise('🚴','자전거 30분',280)"><span class="emoji">🚴</span><span class="name">자전거</span><span class="kcal">280 kcal</span></button>
+        <button class="quick-add-btn" onclick="quickAddExercise('🏊','수영 30분',350)"><span class="emoji">🏊</span><span class="name">수영</span><span class="kcal">350 kcal</span></button>
+      </div></div>
+      <div class="section-card"><div class="section-title"><span class="icon">✏️</span> 직접 입력</div><div class="form-row"><div class="form-group"><input class="form-input" id="exName" placeholder="운동 이름"></div><div class="form-group"><input class="form-input" id="exMinutes" type="number" placeholder="시간 (분)"></div></div><div class="form-group"><input class="form-input" id="exKcal" type="number" placeholder="소모 칼로리 (kcal)"></div><button class="btn btn-mint" onclick="addCustomExercise()">추가하기</button></div>
+      <div class="section-card"><div class="section-title"><span class="icon">📋</span> 오늘의 운동<span style="margin-left:auto;font-size:13px;font-weight:600;color:var(--tom)" id="exTotal">0 kcal</span></div><div id="exerciseList"><div class="empty-state"><div class="icon">🏃</div><div class="text">아직 기록된 운동이 없어요</div></div></div></div>
+    </div>
+    <!-- GOALS -->
+    <div class="tab-content" id="tab-goals">
+      <div class="section-card" style="margin-top:16px"><div class="section-title"><span class="icon">🎯</span> 목표 달성 현황</div>
+        <div class="goal-summary"><div class="goal-card a"><div class="value" id="goalProgressA">0%</div><div class="label" id="goalNameLabelA">CATE</div></div><div class="goal-card b"><div class="value" id="goalProgressB">0%</div><div class="label" id="goalNameLabelB">TOM</div></div></div>
+        <div id="goalDetails"></div>
+      </div>
+      <div class="section-card"><div class="section-title"><span class="icon">⚙️</span> 프로필 설정</div>
+        <div class="setting-item" onclick="openSettings('a')"><div class="setting-left"><div class="setting-icon a">🐱</div><div><div class="setting-name" id="settingNameA">CATE</div><div class="setting-value" id="settingGoalA">목표 미설정</div></div></div><span style="color:var(--mid)">›</span></div>
+        <div class="setting-item" onclick="openSettings('b')"><div class="setting-left"><div class="setting-icon b">🐈</div><div><div class="setting-name" id="settingNameB">TOM</div><div class="setting-value" id="settingGoalB">목표 미설정</div></div></div><span style="color:var(--mid)">›</span></div>
+      </div>
+      <div class="section-card" id="driveInfoCard" style="display:none"><div class="section-title"><span class="icon">☁️</span> Drive 연동</div>
+        <div class="stat-row"><div class="stat-info"><span class="stat-icon">📄</span><span class="stat-name">파일명</span></div><div class="stat-value" id="driveFileName">-</div></div>
+        <div class="stat-row"><div class="stat-info"><span class="stat-icon">🔄</span><span class="stat-name">최종 동기화</span></div><div class="stat-value" id="driveLastSync">-</div></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--mid);line-height:1.6">💜 Drive에서 이 파일을 상대방에게 공유(편집 권한)하면 실시간 동기화됩니다.</div>
+      </div>
+      <div class="section-card" style="text-align:center"><button class="btn btn-secondary" onclick="resetAllData()" style="max-width:200px;margin:0 auto">🗑️ 데이터 초기화</button></div>
+    </div>
+  </div>
+</div>
+<div class="bottom-nav">
+  <button class="nav-item active" data-nav="home"><span class="nav-icon">🏠</span><span class="nav-label">홈</span></button>
+  <button class="nav-item" data-nav="diet"><span class="nav-icon">🍽️</span><span class="nav-label">식단</span></button>
+  <button class="nav-item" data-nav="exercise"><span class="nav-icon">💪</span><span class="nav-label">운동</span></button>
+  <button class="nav-item" data-nav="goals"><span class="nav-icon">🎯</span><span class="nav-label">목표</span></button>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal"><div class="modal-handle"></div><div class="modal-title" id="modalTitle">프로필 설정</div><input type="hidden" id="editingPerson">
+    <div class="form-group"><label class="form-label">이름</label><input class="form-input" id="settingInputName" placeholder="이름을 입력하세요"></div>
+    <div class="form-group"><label class="form-label">현재 체중 (kg)</label><input class="form-input" id="settingInputWeight" type="number" placeholder="현재 체중"></div>
+    <div class="form-group"><label class="form-label">목표 체중 (kg)</label><input class="form-input" id="settingInputGoalWeight" type="number" placeholder="목표 체중"></div>
+    <div class="form-group"><label class="form-label">일일 목표 칼로리 (kcal)</label><input class="form-input" id="settingInputCalGoal" type="number" placeholder="예: 1800"></div>
+    <div class="form-group"><label class="form-label">일일 운동 목표 (kcal)</label><input class="form-input" id="settingInputExGoal" type="number" placeholder="예: 300"></div>
+    <div style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-secondary" onclick="closeSettings()" style="flex:1">취소</button><button class="btn btn-primary" onclick="saveSettings()" style="flex:2">저장</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== CONFIG — 인증정보 내장 ======
+const GOOGLE_CLIENT_ID='1061113888967-8qs10g7cgg2sro12hg7s0v3gf0ara80j.apps.googleusercontent.com';
+const DRIVE_FILE_NAME='tomcate-diet-data.json';
+const SCOPES='https://www.googleapis.com/auth/drive.file';
+const SYNC_INTERVAL=15000;
+
+// ====== STATE ======
+let accessToken=null,driveFileId=null,syncTimer=null,isSyncing=false,isLocalMode=false,lastSyncTime=null,googleUser=null;
+const today=()=>new Date().toISOString().split('T')[0];
+function defaultStore(){return{currentPerson:'a',currentMeal:'breakfast',profiles:{a:{name:'CATE',weight:0,goalWeight:0,calGoal:2000,exGoal:300,emoji:'🐱'},b:{name:'TOM',weight:0,goalWeight:0,calGoal:2000,exGoal:300,emoji:'🐈'}},days:{},streak:0,version:1}}
+function getLocalStore(){try{return JSON.parse(localStorage.getItem('tomcateDiet')||'null')||defaultStore()}catch{return defaultStore()}}
+function saveLocalStore(s){localStorage.setItem('tomcateDiet',JSON.stringify(s))}
+let store=getLocalStore();
+
+// ====== AUTH ======
+function handleGoogleLogin(){
+  const client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,callback:(r)=>{if(r.access_token){accessToken=r.access_token;onLoginSuccess(r)}}});
+  client.requestAccessToken();
+}
+async function onLoginSuccess(tr){
+  accessToken=tr.access_token;
+  try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:`Bearer ${accessToken}`}});googleUser=await r.json()}catch{googleUser=null}
+  isLocalMode=false;showMainApp();await initDriveFile();startSyncLoop();
+}
+function handleSignout(){if(accessToken)google.accounts.oauth2.revoke(accessToken);accessToken=null;driveFileId=null;googleUser=null;isLocalMode=false;clearInterval(syncTimer);document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').style.display='flex'}
+function startLocalMode(){isLocalMode=true;showMainApp();updateSyncBar('offline')}
+function showMainApp(){
+  document.getElementById('loginScreen').style.display='none';document.getElementById('mainApp').style.display='block';
+  if(googleUser){document.getElementById('headerUser').style.visibility='visible';document.getElementById('headerUserImg').src=googleUser.picture||'';document.getElementById('headerUserName').textContent=googleUser.name||'';document.getElementById('btnSignout').style.visibility='visible';document.getElementById('driveInfoCard').style.display='block'}
+  initDate();initTabs();initMealTabs();render();
+}
+
+// ====== DRIVE ======
+async function initDriveFile(){
+  updateSyncBar('syncing');
+  try{
+    const sr=await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FILE_NAME}' and trashed=false&fields=files(id,name)&spaces=drive`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    const sd=await sr.json();
+    if(sd.files&&sd.files.length>0){driveFileId=sd.files[0].id;await loadFromDrive();showToast('☁️ Drive 동기화 완료')}
+    else{await createDriveFile();showToast('☁️ Drive에 새 파일 생성')}
+    updateDriveInfo();updateSyncBar('connected');
+  }catch(e){console.error(e);updateSyncBar('error');showToast('⚠️ Drive 연결 오류')}
+}
+async function createDriveFile(){
+  const fm=new FormData();fm.append('metadata',new Blob([JSON.stringify({name:DRIVE_FILE_NAME,mimeType:'application/json'})],{type:'application/json'}));fm.append('file',new Blob([JSON.stringify(store)],{type:'application/json'}));
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`},body:fm});
+  driveFileId=(await r.json()).id;saveLocalStore(store);
+}
+async function loadFromDrive(){
+  if(!driveFileId||!accessToken)return;
+  const r=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{Authorization:`Bearer ${accessToken}`}});
+  if(r.ok){const d=await r.json();store={...defaultStore(),...d};store.currentPerson=store.currentPerson||'a';store.currentMeal=store.currentMeal||'breakfast';saveLocalStore(store);lastSyncTime=new Date();render()}
+}
+async function saveToDrive(){
+  if(!driveFileId||!accessToken||isSyncing)return;isSyncing=true;updateSyncBar('syncing');
+  try{const r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{method:'PATCH',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify(store)});if(r.ok){lastSyncTime=new Date();updateSyncBar('connected');updateDriveInfo()}else updateSyncBar('error')}catch(e){console.error(e);updateSyncBar('error')}finally{isSyncing=false}
+}
+async function fullSync(){
+  if(!driveFileId||!accessToken||isSyncing)return;isSyncing=true;updateSyncBar('syncing');
+  try{
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    if(r.ok){const remote=await r.json();store=mergeData(store,remote);saveLocalStore(store)}
+    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{method:'PATCH',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify(store)});
+    lastSyncTime=new Date();updateSyncBar('connected');updateDriveInfo();render();
+  }catch(e){console.error(e);updateSyncBar('error')}finally{isSyncing=false}
+}
+function mergeData(l,r){
+  const m={...defaultStore()};
+  m.profiles={a:r.profiles?.a?.name!=='CATE'&&l.profiles?.a?.name==='CATE'?r.profiles.a:l.profiles.a||defaultStore().profiles.a,b:r.profiles?.b?.name!=='TOM'&&l.profiles?.b?.name==='TOM'?r.profiles.b:l.profiles.b||defaultStore().profiles.b};
+  m.days={...r.days,...l.days};for(const k in r.days){if(l.days[k]){const lc=cde(l.days[k]),rc=cde(r.days[k]);m.days[k]=rc>=lc?r.days[k]:l.days[k]}}
+  m.currentPerson=l.currentPerson||'a';m.currentMeal=l.currentMeal||'breakfast';m.version=Math.max(l.version||1,r.version||1);return m;
+}
+function cde(d){if(!d)return 0;let c=0;if(d.meals)for(const m in d.meals)c+=(d.meals[m]?.length||0);c+=(d.exercises?.length||0);return c}
+function startSyncLoop(){if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(()=>{if(!isLocalMode&&accessToken&&driveFileId)fullSync()},SYNC_INTERVAL)}
+async function manualSync(){const b=document.getElementById('syncRefreshBtn');b.classList.add('spinning');if(isLocalMode)showToast('📱 로컬 모드');else if(!accessToken||!driveFileId)showToast('⚠️ Drive 미연결');else{await fullSync();showToast('💜 동기화 완료!')}setTimeout(()=>b.classList.remove('spinning'),800)}
+function updateSyncBar(s){const bar=document.getElementById('syncBar'),txt=document.getElementById('syncText');bar.className='sync-bar';if(s==='connected'){bar.classList.add('connected');txt.textContent=`☁️ Drive 연결됨 · ${lastSyncTime?lastSyncTime.toLocaleTimeString('ko-KR'):''}`}else if(s==='syncing'){bar.classList.add('syncing');txt.textContent='동기화 중...'}else if(s==='error'){bar.classList.add('error');txt.textContent='동기화 오류'}else if(s==='offline'){bar.classList.add('offline');txt.textContent='📱 오프라인 모드'}else{bar.classList.add('not-connected');txt.textContent='연결 안됨'}}
+function updateDriveInfo(){if(!driveFileId)return;document.getElementById('driveFileName').textContent=DRIVE_FILE_NAME;document.getElementById('driveLastSync').textContent=lastSyncTime?lastSyncTime.toLocaleString('ko-KR'):'-'}
+
+// ====== PERSIST ======
+function persistData(){saveLocalStore(store);if(!isLocalMode&&accessToken&&driveFileId){clearTimeout(persistData._t);persistData._t=setTimeout(()=>saveToDrive(),1500)}}
+
+// ====== APP ======
+function getDayData(s,p,d){const k=`${p}_${d}`;if(!s.days[k])s.days[k]={meals:{breakfast:[],lunch:[],dinner:[],snack:[]},exercises:[]};return s.days[k]}
+function initDate(){const d=new Date(),dn=['일','월','화','수','목','금','토'];document.getElementById('dateDisplay').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${dn[d.getDay()]})`}
+function initTabs(){document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.nav)))}
+function switchTab(t){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===t));document.querySelectorAll('.tab-content').forEach(c=>c.classList.toggle('active',c.id===`tab-${t}`));render()}
+function initMealTabs(){document.querySelectorAll('.meal-type-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.meal-type-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');store.currentMeal=b.dataset.meal;persistData();renderFoodList()})})}
+function selectPerson(p){store.currentPerson=p;persistData();document.querySelectorAll('.profile-card').forEach(c=>c.classList.remove('selected'));document.querySelector(`.person-${p}`).classList.add('selected');render()}
+
+function quickAddFood(e,n,k){getDayData(store,store.currentPerson,today()).meals[store.currentMeal].push({emoji:e,name:n,kcal:k,id:Date.now()});persistData();render();showToast(`${e} ${n} 추가!`)}
+function addCustomFood(){const n=document.getElementById('foodName').value.trim(),k=parseInt(document.getElementById('foodKcal').value);if(!n||!k)return showToast('이름과 칼로리를 입력해주세요');getDayData(store,store.currentPerson,today()).meals[store.currentMeal].push({emoji:'🍴',name:n,kcal:k,id:Date.now()});document.getElementById('foodName').value='';document.getElementById('foodKcal').value='';persistData();render();showToast(`🍴 ${n} 추가!`)}
+function deleteFood(id){const d=getDayData(store,store.currentPerson,today());for(let m in d.meals)d.meals[m]=d.meals[m].filter(f=>f.id!==id);persistData();render()}
+function quickAddExercise(e,n,k){getDayData(store,store.currentPerson,today()).exercises.push({emoji:e,name:n,kcal:k,id:Date.now()});persistData();render();showToast(`${e} ${n} 추가!`)}
+function addCustomExercise(){const n=document.getElementById('exName').value.trim(),mi=parseInt(document.getElementById('exMinutes').value),k=parseInt(document.getElementById('exKcal').value);if(!n||!k)return showToast('이름과 칼로리를 입력해주세요');getDayData(store,store.currentPerson,today()).exercises.push({emoji:'🏅',name:mi?`${n} ${mi}분`:n,kcal:k,id:Date.now()});document.getElementById('exName').value='';document.getElementById('exMinutes').value='';document.getElementById('exKcal').value='';persistData();render();showToast(`🏅 ${n} 추가!`)}
+function deleteExercise(id){getDayData(store,store.currentPerson,today()).exercises=getDayData(store,store.currentPerson,today()).exercises.filter(e=>e.id!==id);persistData();render()}
+
+function openSettings(p){const pr=store.profiles[p];document.getElementById('editingPerson').value=p;document.getElementById('modalTitle').textContent=`${pr.emoji} ${pr.name} 설정`;document.getElementById('settingInputName').value=pr.name;document.getElementById('settingInputWeight').value=pr.weight||'';document.getElementById('settingInputGoalWeight').value=pr.goalWeight||'';document.getElementById('settingInputCalGoal').value=pr.calGoal||'';document.getElementById('settingInputExGoal').value=pr.exGoal||'';document.getElementById('settingsModal').classList.add('show')}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
+function saveSettings(){const p=document.getElementById('editingPerson').value,pr=store.profiles[p],nv=document.getElementById('settingInputName').value.trim();pr.name=nv||defaultStore().profiles[p].name;pr.weight=parseFloat(document.getElementById('settingInputWeight').value)||0;pr.goalWeight=parseFloat(document.getElementById('settingInputGoalWeight').value)||0;pr.calGoal=parseInt(document.getElementById('settingInputCalGoal').value)||2000;pr.exGoal=parseInt(document.getElementById('settingInputExGoal').value)||300;persistData();closeSettings();render();showToast('💜 저장 완료')}
+
+// ====== CALC ======
+function getTotalIntake(p,d){const dy=getDayData(store,p,d);let t=0;for(let m in dy.meals)t+=dy.meals[m].reduce((s,f)=>s+f.kcal,0);return t}
+function getTotalBurn(p,d){return getDayData(store,p,d).exercises.reduce((s,e)=>s+e.kcal,0)}
+function getProgress(p,d){const pr=store.profiles[p],i=getTotalIntake(p,d),b=getTotalBurn(p,d);const cp=pr.calGoal>0?Math.min(100,Math.max(0,i<=pr.calGoal?100-((pr.calGoal-i)/pr.calGoal*30):Math.max(0,100-((i-pr.calGoal)/pr.calGoal*100)))):0;const ep=pr.exGoal>0?Math.min(100,(b/pr.exGoal)*100):0;return Math.round((cp+ep)/2)}
+
+// ====== RENDER ======
+function render(){
+  const p=store.currentPerson,pr=store.profiles[p],d=today();
+  document.getElementById('nameA').textContent=store.profiles.a.name;document.getElementById('nameB').textContent=store.profiles.b.name;
+  document.getElementById('goalLabelA').textContent=store.profiles.a.goalWeight?`${store.profiles.a.weight}kg → ${store.profiles.a.goalWeight}kg`:'목표를 설정해주세요';
+  document.getElementById('goalLabelB').textContent=store.profiles.b.goalWeight?`${store.profiles.b.weight}kg → ${store.profiles.b.goalWeight}kg`:'목표를 설정해주세요';
+  const pA=getProgress('a',d),pB=getProgress('b',d),ci=289;
+  document.getElementById('ringA').style.strokeDashoffset=ci-(ci*pA/100);document.getElementById('ringB').style.strokeDashoffset=ci-(ci*pB/100);
+  document.getElementById('percentA').textContent=`${pA}%`;document.getElementById('percentB').textContent=`${pB}%`;
+  document.getElementById('ringLabelA').textContent=store.profiles.a.name;document.getElementById('ringLabelB').textContent=store.profiles.b.name;
+  document.getElementById('avgProgress').textContent=`${Math.round((pA+pB)/2)}%`;
+  let sk=0;const cd=new Date();while(true){const ds=cd.toISOString().split('T')[0];if(store.days[`a_${ds}`]||store.days[`b_${ds}`]){sk++;cd.setDate(cd.getDate()-1)}else break;if(sk>365)break}
+  document.getElementById('streakDays').textContent=`${sk}일`;
+  const it=getTotalIntake(p,d),bn=getTotalBurn(p,d);
+  document.getElementById('todayIntake').textContent=`${it.toLocaleString()} kcal`;document.getElementById('todayBurn').textContent=`${bn.toLocaleString()} kcal`;
+  document.getElementById('todayNet').textContent=`${(it-bn).toLocaleString()} kcal`;document.getElementById('todayNet').style.color=(it-bn)<=pr.calGoal?'var(--success)':'var(--coral)';
+  const bc=p==='a'?'a':'b';
+  document.getElementById('dietPersonBadge').className=`person-badge ${bc}`;document.getElementById('dietPersonBadge').textContent=`${pr.emoji} ${pr.name}`;
+  document.getElementById('dietDateLabel').textContent=new Date().toLocaleDateString('ko-KR');
+  document.getElementById('exPersonBadge').className=`person-badge ${bc}`;document.getElementById('exPersonBadge').textContent=`${pr.emoji} ${pr.name}`;
+  document.getElementById('exDateLabel').textContent=new Date().toLocaleDateString('ko-KR');
+  document.getElementById('chartBadgeA').textContent=`● ${store.profiles.a.name}`;document.getElementById('chartBadgeB').textContent=`● ${store.profiles.b.name}`;
+  renderFoodList();renderExerciseList();renderWeeklyChart();renderGoals();renderSettingsView();
+}
+function renderFoodList(){const p=store.currentPerson,d=today(),ml=store.currentMeal,dy=getDayData(store,p,d),fs=dy.meals[ml],c=document.getElementById('foodList');document.getElementById('mealTotal').textContent=`${getTotalIntake(p,d).toLocaleString()} kcal`;if(!fs.length){c.innerHTML='<div class="empty-state"><div class="icon">🍽️</div><div class="text">아직 기록된 식단이 없어요</div></div>';return}c.innerHTML=fs.map(f=>`<div class="food-entry"><div class="food-emoji">${f.emoji}</div><div class="food-info"><div class="food-name">${f.name}</div><div class="food-kcal">${f.kcal} kcal</div></div><button class="food-delete" onclick="deleteFood(${f.id})">✕</button></div>`).join('')}
+function renderExerciseList(){const p=store.currentPerson,d=today(),dy=getDayData(store,p,d),es=dy.exercises,c=document.getElementById('exerciseList');document.getElementById('exTotal').textContent=`${getTotalBurn(p,d).toLocaleString()} kcal`;if(!es.length){c.innerHTML='<div class="empty-state"><div class="icon">🏃</div><div class="text">아직 기록된 운동이 없어요</div></div>';return}c.innerHTML=es.map(e=>`<div class="exercise-entry"><div class="exercise-icon">${e.emoji}</div><div class="exercise-info"><div class="exercise-name">${e.name}</div><div class="exercise-detail">소모 칼로리</div></div><div style="display:flex;align-items:center;gap:8px"><span class="exercise-kcal">-${e.kcal}</span><button class="food-delete" onclick="deleteExercise(${e.id})">✕</button></div></div>`).join('')}
+function renderWeeklyChart(){const ch=document.getElementById('weeklyChart'),dn=['일','월','화','수','목','금','토'];let h='';const mx=3000;for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=dt.toISOString().split('T')[0],iA=getTotalIntake('a',ds),iB=getTotalIntake('b',ds),hA=Math.max(4,(iA/mx)*80),hB=Math.max(4,(iB/mx)*80);h+=`<div class="chart-day"><div class="chart-bars"><div class="chart-bar a" style="height:${iA>0?hA:4}px;opacity:${iA>0?1:.3}"></div><div class="chart-bar b" style="height:${iB>0?hB:4}px;opacity:${iB>0?1:.3}"></div></div><div class="chart-label">${dn[dt.getDay()]}</div></div>`}ch.innerHTML=h}
+function renderGoals(){const d=today(),pA=getProgress('a',d),pB=getProgress('b',d);document.getElementById('goalProgressA').textContent=`${pA}%`;document.getElementById('goalProgressB').textContent=`${pB}%`;document.getElementById('goalNameLabelA').textContent=store.profiles.a.name;document.getElementById('goalNameLabelB').textContent=store.profiles.b.name;const dt=document.getElementById('goalDetails');let h='';['a','b'].forEach(p=>{const pr=store.profiles[p],it=getTotalIntake(p,d),bn=getTotalBurn(p,d),cp=pr.calGoal>0?Math.min(100,Math.round(it/pr.calGoal*100)):0,ep=pr.exGoal>0?Math.min(100,Math.round(bn/pr.exGoal*100)):0,cl=p==='a'?'var(--cate)':'var(--tom)',wd=pr.weight&&pr.goalWeight?(pr.weight-pr.goalWeight).toFixed(1):'--';h+=`<div style="margin-top:14px"><div style="font-size:13px;font-weight:600;margin-bottom:10px"><span class="person-badge ${p}">${pr.emoji} ${pr.name}</span></div><div class="stat-row"><div class="stat-info"><span class="stat-icon">🍽️</span><span class="stat-name">칼로리 섭취</span></div><div style="display:flex;align-items:center;gap:8px"><div class="stat-bar-wrap" style="width:80px"><div class="stat-bar" style="width:${cp}%;background:${cp>100?'var(--coral)':cl}"></div></div><span class="stat-value">${it}/${pr.calGoal}</span></div></div><div class="stat-row"><div class="stat-info"><span class="stat-icon">🏃</span><span class="stat-name">운동 소모</span></div><div style="display:flex;align-items:center;gap:8px"><div class="stat-bar-wrap" style="width:80px"><div class="stat-bar" style="width:${ep}%;background:${cl}"></div></div><span class="stat-value">${bn}/${pr.exGoal}</span></div></div><div class="stat-row"><div class="stat-info"><span class="stat-icon">⚖️</span><span class="stat-name">목표까지</span></div><span class="stat-value">${wd!=='--'?wd+' kg':'미설정'}</span></div></div>`});dt.innerHTML=h}
+function renderSettingsView(){document.getElementById('settingNameA').textContent=store.profiles.a.name;document.getElementById('settingNameB').textContent=store.profiles.b.name;document.getElementById('settingGoalA').textContent=store.profiles.a.calGoal?`${store.profiles.a.calGoal} kcal/일`:'미설정';document.getElementById('settingGoalB').textContent=store.profiles.b.calGoal?`${store.profiles.b.calGoal} kcal/일`:'미설정'}
+
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function resetAllData(){if(confirm('모든 데이터를 초기화하시겠습니까?')){store=defaultStore();persistData();render();showToast('🗑️ 초기화 완료')}}
+document.getElementById('settingsModal').addEventListener('click',function(e){if(e.target===this)closeSettings()});
+</script>
+</body>
+</html>
